@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamRisk Web Portal</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+            color: #f8fafc;
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2.title {
+            margin-top: 40px;
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+
+        /* Authentication Panel */
+        #auth-panel {
+            margin-top: 50px;
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        #auth-panel h3 {
+            font-size: 1.5rem;
+            margin-top: 0;
+            color: #e2e8f0;
+        }
+
+        input {
+            width: 85%;
+            padding: 14px;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        button {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 800;
+            border-radius: 10px;
+            border: none;
+            margin: 8px;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 14px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-reg {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+
+        .btn-log {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        #auth-status {
+            margin-top: 25px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        /* Exam Panel Layout */
+        #exam-panel {
+            display: none;
+            width: 100%;
+            max-width: 1100px;
+            margin-top: 30px;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+            padding: 0 20px;
+        }
+
+        /* Camera Box */
+        #video-container {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            border: 3px solid rgba(255, 255, 255, 0.05);
+            background: #000;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        video {
+            transform: scaleX(-1);
+            display: block;
+        }
+
+        .alert-box {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: #ef4444;
+            font-size: 22px;
+            font-weight: 800;
+            padding: 15px 30px;
+            border-radius: 12px;
+            border: 2px solid #ef4444;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+            display: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+
+        /* Glassmorphism Dashboard */
+        #dashboard {
+            width: 350px;
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 35px;
+            box-sizing: border-box;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        #dashboard h3 {
+            margin-top: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 13px;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .metric span {
+            font-weight: 800;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.4);
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .red {
+            color: #f87171;
+            text-shadow: 0 0 8px rgba(248, 113, 113, 0.4);
+        }
+
+        .green {
+            color: #4ade80;
+            text-shadow: 0 0 8px rgba(74, 222, 128, 0.4);
+        }
+
+        .yellow {
+            color: #facc15;
+            text-shadow: 0 0 8px rgba(250, 204, 21, 0.4);
+        }
+
+        .neutral {
+            color: #e2e8f0;
+        }
+
+        .status-container {
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .status-label {
+            font-size: 14px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        #m_status {
+            font-size: 32px;
+            font-weight: 800;
+            display: block;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: color 0.3s;
+        }
+
+        #risk-bar-container {
+            width: 100%;
+            height: 14px;
+            background: rgba(0, 0, 0, 0.5);
+            margin-top: 25px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #risk-bar {
+            width: 0%;
+            height: 100%;
+            background: #4ade80;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px currentColor;
+            /* glow effect */
+        }
+
+        .risk-label {
+            margin-top: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        .risk-label span {
+            font-size: 28px;
+            font-weight: 800;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <h2 class="title">ExamRisk AI Telemetry</h2>
+
+    <!-- AUTHENTICATION PANEL -->
+    <div id="auth-panel">
+        <h3>Identity Verification</h3>
+        <p style="font-size: 14px; color: #94a3b8; margin-bottom: 25px;">Webcam activates securely during enrollment.
+        </p>
+
+        <input type="text" id="stu_id" placeholder="Student ID (Required)">
+        <input type="text" id="stu_name" placeholder="Full Name (For Registration)">
+        <input type="email" id="stu_email" placeholder="Email (For Registration)">
+
+        <div>
+            <button class="btn-reg" onclick="captureFace('register')">Register Face</button>
+            <button class="btn-log" onclick="captureFace('login')">Verify & Login</button>
+        </div>
+        <div id="auth-status"></div>
+    </div>
+
+    <!-- EXAM PANEL -->
+    <div id="exam-panel">
+        <!-- Flex Left: Video -->
+        <div id="video-container">
+            <video id="videoElement" width="640" height="480" autoplay playsinline></video>
+            <canvas id="canvasElement" style="display:none;"></canvas>
+            <div id="alert-text" class="alert-box">ALERT!</div>
+        </div>
+
+        <!-- Flex Right: Dashboard UI -->
+        <div id="dashboard">
+            <h3>Live Telemetry Stream</h3>
+            <div class="metric">Face Target <span id="m_face">---</span></div>
+            <div class="metric">Eye Gaze <span id="m_eye" class="neutral">---</span></div>
+            <div class="metric">Head Pitch <span id="m_head" class="neutral">---</span></div>
+            <div class="metric">Emotion <span id="m_emo" class="neutral">---</span></div>
+            <div class="metric">Mobile Phone <span id="m_mob">---</span></div>
+
+            <div class="status-container">
+                <div class="status-label">Current State</div>
+                <span id="m_status">NORMAL</span>
+            </div>
+
+            <div id="risk-bar-container">
+                <div id="risk-bar"></div>
+            </div>
+            <div class="risk-label">Threat Risk: <span id="m_score">0</span>%</div>
+        </div>
+    </div>
+
+    <script>
+        let streamActive = false;
+        const video = document.getElementById('videoElement');
+        const canvas = document.getElementById('canvasElement');
+        const ctx = canvas.getContext('2d');
+        const statusEl = document.getElementById('auth-status');
+
+        async function initCamera() {
+            if (!streamActive) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    video.srcObject = stream;
+                    streamActive = true;
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                } catch (err) {
+                    alert("Camera access denied or device not found.");
+                    throw err;
+                }
+            }
+        }
+
+        async function captureFace(action) {
+            const id = document.getElementById('stu_id').value;
+            if (!id) return alert("Student ID is required!");
+
+            statusEl.innerText = "Activating camera & scanning face...";
+            statusEl.style.color = "#facc15"; // yellow
+
+            await initCamera();
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const b64 = canvas.toDataURL('image/jpeg', 0.9);
+
+            try {
+                if (action === 'register') {
+                    const name = document.getElementById('stu_name').value;
+                    const email = document.getElementById('stu_email').value;
+                    if (!name || !email) return alert("Name and Email required for registration!");
+
+                    statusEl.innerText = "Processing Biometrics on Server...";
+                    const res = await fetch('http://127.0.0.1:8000/api/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ student_id: id, name: name, email: email, image_base64: b64 })
+                    });
+
+                    const data = await res.json();
+                    if (res.ok) {
+                        statusEl.innerText = "✅ Registration Success! You may now login.";
+                        statusEl.style.color = "#4ade80";
+                    } else {
+                        statusEl.innerText = "❌ " + data.detail;
+                        statusEl.style.color = "#f87171";
+                    }
+
+                } else if (action === 'login') {
+                    statusEl.innerText = "Verifying Identity Match...";
+                    const res = await fetch('http://127.0.0.1:8000/api/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ student_id: id, image_base64: b64 })
+                    });
+
+                    const data = await res.json();
+                    if (res.ok) {
+                        statusEl.innerText = "✅ Identity Verified! Entering Exam Environment...";
+                        statusEl.style.color = "#4ade80";
+
+                        setTimeout(() => {
+                            document.getElementById('auth-panel').style.display = 'none';
+                            document.getElementById('exam-panel').style.display = 'flex';
+                            startExamStream(id);
+                        }, 1500);
+
+                    } else {
+                        statusEl.innerText = "❌ Match Failed: " + data.detail;
+                        statusEl.style.color = "#f87171";
+                    }
+                }
+            } catch (error) {
+                statusEl.innerText = "❌ Network Error communicating with API.";
+                statusEl.style.color = "#f87171";
+            }
+        }
+
+        // --- EXAM WEBSOCKET LOGIC ---
+
+        let ws;
+        let streaming = false;
+
+        function startExamStream(studentId) {
+            ws = new WebSocket(`ws://127.0.0.1:8000/ws/exam/${studentId}`);
+
+            ws.onopen = () => {
+                console.log("WebSocket connected!");
+                streaming = true;
+                requestAnimationFrame(sendFrame);
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                updateDashboard(data);
+                requestAnimationFrame(sendFrame);
+            };
+
+            ws.onerror = (err) => { console.error("WS Error:", err); };
+            ws.onclose = () => { streaming = false; console.log("WS Closed"); };
+        }
+
+        function sendFrame() {
+            if (!streaming || ws.readyState !== WebSocket.OPEN) return;
+
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.5);
+            ws.send(dataUrl);
+        }
+
+        // --- ANTI-CHEAT: TAB SWITCH TERMINATION ---
+        window.addEventListener("blur", () => {
+            if (streaming) {
+                console.warn("CRITICAL VIOLATION: ALT+TAB / WINDOW SWITCH DETECTED");
+
+                // Immediately shatter connection
+                streaming = false;
+                if (ws) ws.close();
+
+                // Replace entire exam panel with giant red termination screen!
+                document.getElementById('exam-panel').innerHTML = `
+                    <div style="width: 100%; max-width: 1000px; padding: 100px; background: #ef4444; display:flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 20px; box-shadow: 0 0 100px rgba(239,68,68,0.8); text-align:center;">
+                        <h1 style="font-size: 45px; color: white; text-transform: uppercase; font-weight: 900; margin: 0;">‼️ CRITICAL VIOLATION ‼️</h1>
+                        <h2 style="font-size: 35px; color: white; border-bottom: 2px solid white; padding-bottom: 20px;">ALT+TAB / WINDOW FOCUS LOST</h2>
+                        <h3 style="font-size: 25px; color: #fee2e2; font-weight: 600;">Action: Examination Terminated Immediately.</h3>
+                    </div>
+                `;
+            }
+        });
+
+        function updateDashboard(d) {
+            // FACE TARGETING STATUS
+            let faceText = "MISSING";
+            let faceClass = "red";
+
+            if (d.face_detected && !d.multi_face) {
+                faceText = "DETECTED";
+                faceClass = "green";
+            } else if (d.multi_face) {
+                faceText = "MULTIPLE DETECTED!";
+                faceClass = "red";
+            }
+
+            document.getElementById('m_face').innerText = faceText;
+            document.getElementById('m_face').className = faceClass;
+
+            document.getElementById('m_eye').innerText = d.eye_dir;
+            document.getElementById('m_head').innerText = d.head_mov;
+            document.getElementById('m_emo').innerText = d.emotion;
+
+            document.getElementById('m_mob').innerText = d.mobile ? "DETECTED!" : "CLEAR";
+            document.getElementById('m_mob').className = d.mobile ? "red" : "green";
+
+            const statusEl = document.getElementById('m_status');
+            statusEl.innerText = d.status;
+
+            let hexColor = "#4ade80"; // green
+            let shadowColor = "rgba(74,222,128,0.4)";
+            if (d.status === "WARNING") { hexColor = "#facc15"; shadowColor = "rgba(250,204,21,0.4)"; }
+            if (d.status === "SUSPICIOUS") { hexColor = "#f87171"; shadowColor = "rgba(248,113,113,0.4)"; }
+
+            statusEl.style.color = hexColor;
+            statusEl.style.textShadow = `0 0 15px ${shadowColor}`;
+
+            const riskBar = document.getElementById('risk-bar');
+            riskBar.style.width = d.score + "%";
+            riskBar.style.backgroundColor = hexColor;
+            riskBar.style.boxShadow = `0 0 15px ${hexColor}`;
+            document.getElementById('m_score').innerText = d.score;
+
+            // Flash effect for camera border
+            const overlayContainer = document.getElementById('video-container');
+            if (d.status === "SUSPICIOUS") {
+                overlayContainer.style.borderColor = (Date.now() % 500 < 250) ? "#ef4444" : "rgba(255,255,255,0.05)";
+                overlayContainer.style.boxShadow = (Date.now() % 500 < 250) ? "0 0 40px rgba(239,68,68,0.6)" : "0 25px 50px rgba(0,0,0,0.5)";
+            } else if (d.status === "WARNING") {
+                overlayContainer.style.borderColor = (Date.now() % 500 < 250) ? "#eab308" : "rgba(255,255,255,0.05)";
+                overlayContainer.style.boxShadow = (Date.now() % 500 < 250) ? "0 0 40px rgba(234,179,8,0.5)" : "0 25px 50px rgba(0,0,0,0.5)";
+            } else {
+                overlayContainer.style.borderColor = "rgba(255,255,255,0.05)";
+                overlayContainer.style.boxShadow = "0 25px 50px rgba(0,0,0,0.5)";
+            }
+
+            // Central Warning Alert
+            const alertBox = document.getElementById('alert-text');
+            if (d.warnings.length > 0 && d.status !== "NORMAL") {
+                alertBox.style.display = "block";
+                alertBox.innerText = d.warnings[0];
+            } else {
+                alertBox.style.display = "none";
+            }
+        }
+    </script>
+</body>
+
+</html>

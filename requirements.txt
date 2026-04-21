@@ -1,0 +1,9 @@
+opencv-python
+mediapipe
+numpy
+ultralytics
+deepface
+librosa
+streamlit
+matplotlib
+pandas
